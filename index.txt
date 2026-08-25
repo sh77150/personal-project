@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Focus OS - Final Zen Edition</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<style>
+  :root {
+    --bg: #F5F5F7;
+    --card: #FFFFFF;
+    --border: rgba(0, 0, 0, 0.08);
+    --border-subtle: rgba(0, 0, 0, 0.04);
+    --text-primary: #1D1D1F;
+    --text-secondary: #86868B;
+    --text-tertiary: #D2D2D7;
+    
+    --accent: #0071E3;
+    --accent-subtle: rgba(0, 113, 227, 0.08);
+    
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    padding: 24px 16px 40px 16px;
+    max-width: 420px;
+    margin: 0 auto;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.02em;
+    min-height: 560px;
+  }
+
+  /* 네비게이션 */
+  .header-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .nav-pill-group {
+    display: inline-flex;
+    background: #E8E8ED;
+    padding: 2px;
+    border-radius: var(--radius-sm);
+  }
+  .nav-pill {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .nav-pill.active {
+    background: var(--card);
+    color: var(--text-primary);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .ghost-btn {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    cursor: pointer;
+    padding: 6px 8px;
+  }
+
+  /* 상단 주제 필터 바 */
+  .topic-pills-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .topic-pills-bar::-webkit-scrollbar { display: none; }
+  .topic-pill {
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .topic-pill.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* 월간 종합 요약 배너 */
+  .monthly-summary-banner {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .monthly-summary-title { font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+  .monthly-summary-text { font-size: 12px; color: var(--text-primary); line-height: 1.5; }
+
+  /* 입력창 및 기본 버튼 */
+  .studio-input {
+    width: 100%;
+    background: var(--card);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 14px;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  .studio-input:focus { border-color: var(--accent); }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    margin-bottom: 18px;
+  }
+  .btn-primary:active { opacity: 0.85; }
+
+  .btn-subtle {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-subtle:active { background: #E8E8ED; }
+
+  /* 홈 할 일 리스트 */
+  #todo-list { display: flex; flex-direction: column; gap: 6px; }
+  .todo-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: grab;
+  }
+  .todo-card:active { cursor: grabbing; }
+
+  /* 오늘의 문제 */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-top: 24px;
+  }
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .quiz-badge { font-size: 11px; font-weight: 600; color: var(--accent); }
+  .quiz-term { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .quiz-question { font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; margin-bottom: 12px; }
+  .quiz-answer-box {
+    display: none;
+    background: #F5F5F7;
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    margin-bottom: 10px;
+    line-height: 1.45;
+  }
+
+  /* 집중 / 휴식 화면 */
+  #view-focus, #view-rest {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px 20px;
+    min-height: 480px;
+    position: relative;
+    overflow: hidden;
+  }
+  .zen-fill-layer {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 0%;
+    background: var(--accent-subtle); border-top: 1px solid var(--accent);
+    transition: height 0.5s linear; pointer-events: none; z-index: 1;
+  }
+  .zen-content {
+    position: relative; z-index: 2; display: flex; flex-direction: column;
+    justify-content: space-between; align-items: center; min-height: 440px;
+  }
+
+  /* 왼쪽 구석 대기열 */
+  .focus-todo-widget {
+    width: 100%;
+    text-align: left;
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    padding-left: 4px;
+  }
+  .focus-todo-item {
+    padding: 1px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 타이머 칩 (15, 30, 45, 60) */
+  .time-chips-wrap { display: inline-flex; background: #E8E8ED; padding: 2px; border-radius: var(--radius-sm); gap: 2px; }
+  .time-chip-btn { border: none; background: transparent; font-size: 11px; font-weight: 500; color: var(--text-secondary); padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+  .time-chip-btn.active { background: var(--card); color: var(--text-primary); font-weight: 600; }
+  .zen-digits { font-size: 56px; font-weight: 300; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--text-primary); }
+
+  /* 캘린더 */
+  .cal-container { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 14px; margin-bottom: 16px; }
+  .cal-top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 0 4px; }
+  .cal-month-title { font-size: 15px; font-weight: 600; }
+  .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 8px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; }
+  .cal-cell { height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; cursor: pointer; border-radius: var(--radius-sm); }
+  .cal-num { font-size: 13px; font-weight: 500; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+  .cal-cell.today .cal-num { background: var(--text-primary); color: #FFFFFF; font-weight: 600; }
+  .cal-cell.selected:not(.today) { outline: 1px solid var(--accent); }
+  .cal-cell.empty { pointer-events: none; }
+  .cal-cell.heat-1 { background: rgba(0, 113, 227, 0.06); }
+  .cal-cell.heat-2 { background: rgba(0, 113, 227, 0.14); }
+  .cal-cell.heat-3 { background: rgba(0, 113, 227, 0.22); }
+  .cal-cell.heat-4 { background: rgba(0, 113, 227, 0.32); }
+  .dot-row { display: flex; gap: 2px; height: 3px; align-items: center; margin-top: 2px; }
+  .cal-dot { width: 3px; height: 3px; border-radius: 50%; }
+  .dot-done { background: var(--accent); }
+  .dot-todo { background: var(--text-secondary); }
+
+  .cal-detail-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; }
+  .entry-row { display: flex; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); }
+  .entry-row:last-child { border-bottom: none; }
+  .color-bar { width: 2px; height: 28px; background: var(--accent); margin-right: 10px; flex-shrink: 0; }
+
+  /* 서재 스타일 */
+  .bookshelf-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+  .book-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 14px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; height: 100px;
+  }
+  .book-card:active { background: #F5F5F7; }
+  .book-card-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); line-height: 1.35; }
+  .book-card-meta { font-size: 11px; color: var(--text-secondary); }
+
+  .chapter-folder-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 14px; margin-bottom: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .chapter-folder-card:active { background: #F5F5F7; }
+
+  .sub-item-row {
+    background: #F9F9FB; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 12px; margin-bottom: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .sub-item-row:active { background: #E8E8ED; }
+  .sub-item-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+  .sub-item-summary { font-size: 11px; color: var(--text-secondary); max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .news-card-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 12px; cursor: pointer; }
+  .news-card-item:active { transform: scale(0.99); }
+  .news-meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .news-badge { display: inline-block; background: var(--accent-subtle); color: var(--accent); font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 4px; }
+  .news-date { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+  .news-title { font-size: 14px; font-weight: 600; color: var(--text-primary); line-height: 1.4; margin-bottom: 6px; }
+  .news-preview { font-size: 12px; color: var(--text-secondary); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  .news-detail-container { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px 16px; }
+  .news-detail-header { border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+  .news-detail-title { font-size: 16px; font-weight: 700; color: var(--text-primary); line-height: 1.4; margin-bottom: 8px; }
+  .news-detail-source { font-size: 11.5px; color: var(--accent); font-weight: 600; }
+  .news-section-title { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; margin-top: 14px; }
+
+  .micro-slot-box { margin-bottom: 12px; }
+  .micro-slot-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+  .micro-input { width: 100%; background: #F5F5F7; color: var(--text-primary); border: 1px solid transparent; border-radius: var(--radius-sm); padding: 9px 11px; font-size: 13px; outline: none; }
+  .micro-input:focus { background: #FFFFFF; border-color: var(--accent); }
+  .micro-textarea { width: 100%; background: #F5F5F7; color: var(--text-primary); border: 1px solid transparent; border-radius: var(--radius-sm); padding: 10px 11px; font-size: 12.5px; outline: none; min-height: 100px; resize: vertical; line-height: 1.4; }
+  .micro-textarea:focus { background: #FFFFFF; border-color: var(--accent); }
+
+  .sheet-backdrop { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.25); z-index: 500; }
+  .sheet-modal { position: fixed; bottom: 0; left: 0; width: 100vw; background: #FFFFFF; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 22px 18px 36px 18px; max-width: 420px; margin: 0 auto; left: 0; right: 0; max-height: 90vh; overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<div class="header-nav" id="main-nav">
+  <div class="nav-pill-group">
+    <button class="nav-pill active" id="btn-tab-home" onclick="switchNav('home')">실행</button>
+    <button class="nav-pill" id="btn-tab-cal" onclick="switchNav('calendar')">캘린더</button>
+    <button class="nav-pill" id="btn-tab-arch" onclick="switchNav('archive')">서재</button>
+  </div>
+  <button class="ghost-btn" id="btn-parking-nav" onclick="openParking()">아맞다</button>
+</div>
+
+<!-- 1. 실행 뷰 -->
+<div id="view-home">
+  <button class="btn-primary" onclick="startFocus('자유 몰입')">시작</button>
+  <input type="text" id="todo-input" class="studio-input" placeholder="새로운 과제 추가 후 Enter" onkeypress="handleTodo(event)">
+  <div id="todo-list"></div>
+
+  <!-- 오늘의 문제 -->
+  <div class="quiz-card" id="home-quiz-widget">
+    <div class="quiz-header">
+      <span class="quiz-badge" id="quiz-tag-badge">오늘의 문제</span>
+      <button class="ghost-btn" style="font-size:11px; padding:0;" onclick="refreshRandomQuiz()">새 문제</button>
+    </div>
+    <div class="quiz-term" id="quiz-term-title">-</div>
+    <div class="quiz-question" id="quiz-def-text">-</div>
+    <div class="quiz-answer-box" id="quiz-answer-content"></div>
+    <button class="btn-subtle" style="width:100%;" id="quiz-toggle-btn" onclick="toggleQuizAnswer()">정답 확인</button>
+  </div>
+</div>
+
+<!-- 2. 집중 화면 -->
+<div id="view-focus">
+  <div class="zen-fill-layer" id="zen-fill-bg"></div>
+  <div class="zen-content">
+    <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+      <button class="btn-subtle" onclick="exitFocus()">종료</button>
+      
+      <div class="time-chips-wrap">
+        <button class="time-chip-btn active" onclick="setTimerDuration(15, this, '15분')">15</button>
+        <button class="time-chip-btn" onclick="setTimerDuration(30, this, '30분')">30</button>
+        <button class="time-chip-btn" onclick="setTimerDuration(45, this, '45분')">45</button>
+        <button class="time-chip-btn" onclick="setTimerDuration(60, this, '60분')">60</button>
+      </div>
+
+      <button class="ghost-btn" onclick="openParking()">아맞다</button>
+    </div>
+
+    <!-- 왼쪽 구석 대기열 -->
+    <div class="focus-todo-widget" id="focus-todo-widget">
+      <div id="focus-todo-items">대기열 없음</div>
+    </div>
+
+    <div style="text-align:center; margin: auto 0;">
+      <div style="font-size:12.5px; font-weight:600; color:var(--accent); margin-bottom: 6px;" id="focus-task-tag">자유 몰입</div>
+      <div class="zen-digits" id="timer-text" onclick="toggleTimer()">15:00</div>
+      <div style="font-size:11px; color:var(--text-secondary); margin-top:6px;" id="timer-status-hint">터치하여 시작/정지</div>
+    </div>
+    <div style="width: 100%;">
+      <input type="text" id="focus-done-input" class="studio-input" placeholder="한 일 입력 후 Enter" onkeypress="handleFocusDone(event)" style="margin-bottom:0;">
+    </div>
+  </div>
+</div>
+
+<!-- 2-1. 휴식 화면 -->
+<div id="view-rest">
+  <div class="zen-content">
+    <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+      <button class="btn-subtle" onclick="exitRest()">휴식 끝내기</button>
+      <div class="time-chips-wrap">
+        <button class="time-chip-btn active" onclick="setRestDuration(5, this)">5</button>
+        <button class="time-chip-btn" onclick="setRestDuration(10, this)">10</button>
+      </div>
+      <div style="width: 32px;"></div>
+    </div>
+    <div style="text-align:center; margin: auto 0;">
+      <div style="font-size:12.5px; font-weight:600; color:var(--text-secondary); margin-bottom: 6px;">휴식 시간</div>
+      <div class="zen-digits" id="rest-timer-text" onclick="toggleRestTimer()">05:00</div>
+      <div style="font-size:11px; color:var(--text-secondary); margin-top:6px;" id="timer-status-hint">터치하여 시작/정지</div>
+    </div>
+    <div style="width: 100%;">
+      <button class="btn-primary" onclick="startNextFocus()">다음 세션 시작</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 캘린더 뷰 -->
+<div id="view-calendar" style="display: none;">
+  <div class="cal-container">
+    <div class="cal-top-header"><div class="cal-month-title">2026년 8월</div></div>
+    <div class="cal-weekdays">
+      <div style="color:var(--accent-red);">일</div>
+      <div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+    </div>
+    <div class="cal-grid" id="cal-month-grid"></div>
+  </div>
+  <div class="cal-detail-card">
+    <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;" id="cal-detail-title">-</div>
+    <div id="cal-detail-content"></div>
+  </div>
+</div>
+
+<!-- 4. 서재 뷰 -->
+<div id="view-archive" style="display: none;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+    <div style="font-size: 12px; color: var(--text-secondary);" id="arch-breadcrumb"></div>
+    <div style="display:flex; gap:6px;" id="arch-top-action-btn"></div>
+  </div>
+  <div id="arch-content"></div>
+</div>
+
+<!-- 입력 모달 -->
+<div class="sheet-backdrop" id="input-modal" onclick="closeInputModal()">
+  <div class="sheet-modal" onclick="event.stopPropagation()">
+    <div style="font-size: 14px; font-weight: 600; margin-bottom: 12px;" id="input-modal-title">새로운 항목 추가</div>
+    <input type="text" id="custom-prompt-input" class="studio-input" placeholder="이름을 입력하세요" onkeypress="handleModalKey(event)">
+    <div style="display:flex; gap:8px;">
+      <button class="btn-subtle" style="flex:1;" onclick="closeInputModal()">취소</button>
+      <button class="btn-primary" style="flex:1; margin-bottom:0;" onclick="submitModalInput()">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 아맞다 시트 -->
+<div class="sheet-backdrop" id="parking-sheet" onclick="closeParking()">
+  <div class="sheet-modal" onclick="event.stopPropagation()">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <span style="font-size: 14px; font-weight: 600;">아맞다 (생각 보관)</span>
+      <button class="ghost-btn" onclick="closeParking()">완료</button>
+    </div>
+    <input type="text" id="parking-input" class="studio-input" placeholder="떠오른 생각 적기" onkeypress="handleParking(event)">
+    <div id="parking-list"></div>
+  </div>
+</div>
+
+<script>
+const TODAY_STR = "2026-08-25";
+
+function playSoftChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const tones = [587.33, 880.00];
+    tones.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.12);
+      gain.gain.setValueAtTime(0, ctx.currentTime + idx * 0.12);
+      gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + idx * 0.12 + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.12 + 0.9);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.12);
+      osc.stop(ctx.currentTime + idx * 0.12 + 0.9);
+    });
+  } catch(e) {}
+}
+
+const defaultState = {
+  view: 'home',
+  todos: [
+    { id: 1, title: "산업안전기사 안전관리론 암기" },
+    { id: 2, title: "뉴스 월간 요약 및 일별 기사 확인" }
+  ],
+  calendarData: {
+    "2026-08-23": { done: [{ time: "11:00 (15분)", title: "하인리히 법칙 분석" }], todo: [] },
+    "2026-08-24": { done: [{ time: "10:15 (30분)", title: "실존주의 철학 복습" }], todo: [] },
+    "2026-08-25": { done: [], todo: [] }
+  },
+  parking: [],
+  archTab: 'concept',
+  archLevel: 1,
+  curBook: '', curChapter: '', curConcept: '',
+  selectedArticleTopic: '경제/금융',
+  
+  conceptLibrary: {
+    "산업안전기사 (자격증)": {
+      "1과목. 안전관리론": {
+        "하인리히 법칙 (1:29:300)": {
+          def: "대형 사고 1번이 발생하기 전에는 경미한 부상 사고 29번, 그리고 징후와 위험 신호 300번이 반드시 선행한다는 안전 관리의 핵심 통계 법칙.",
+          summary: "대사고(1) : 경미한 사고(29) : 징후(300)의 인과관계",
+          res: "산업안전기사 수험서",
+          notes: "사소한 불안전한 행동 시정이 중대재해 예방의 시작."
+        }
+      }
+    }
+  },
+
+  articleLibrary: {
+    "경제/금융": {
+      "2026년 8월 (월간 종합 리포트)": {
+        monthlySummary: "8월 한 달간 경제/금융 분야 핵심 동향: 글로벌 금리 인하 기대감 속 환율 변동성 확대 및 수출입 기업의 마진 방어 전략이 화두로 작용함.",
+        articles: {
+          "금리 변동성에 따른 원자재 시장 및 환율 동향": {
+            date: "2026-08-24",
+            def: "글로벌 중앙은행의 통화 정책 기조 변화에 따라 원자재 수급 비용과 환율 변동성이 확대되면서 수출입 기업들의 마진 압박 가중.",
+            summary: "환율 및 원자재 가격 변동에 따른 기업 마진 방어 전략 필수",
+            res: "한국경제 금융 섹터",
+            notes: "환헤지 전략과 원가 절감 리스크 관리가 재무 건전성의 핵심."
+          }
+        }
+      }
+    },
+    "산업/기술": {
+      "2026년 8월 (월간 종합 리포트)": {
+        monthlySummary: "섬유 및 소재 산업 8월 동향: 탄소중립 규제에 맞춘 생분해성 고분자와 고기능성 탄소섬유의 상용화 테스트가 본격화됨.",
+        articles: {
+          "친환경 고분자 탄소 소재 및 섬유 공학 동향": {
+            date: "2026-08-25",
+            def: "기존 석유화학 섬유를 대체하는 생분해성 고분자 및 고기능성 탄소 섬유 상용화가 글로벌 시장에서 급부상 중.",
+            summary: "친환경 고분자 및 섬유 공학 기술의 글로벌 상용화 급부상",
+            res: "소재공학 전문 리포트",
+            notes: "섬유공학 전공 관점에서 탄소 섬유 및 생분해 폴리머 물성 분석 필수."
+          }
+        }
+      }
+    },
+    "정책/규제": {
+      "2026년 8월 (월간 종합 리포트)": {
+        monthlySummary: "ESG 정책 동향: EU 탄소국경조정제도(CBAM) 본격 시행에 따라 협력업체까지 데이터 투명성을 요구받는 추세.",
+        articles: {
+          "탄소국경조정제도(CBAM) 대응 공급망 실사": {
+            date: "2026-08-22",
+            def: "수출 기업을 대상으로 탄소 배출량 산정 및 검증을 의무화하는 제도가 본격 시행되며 협력업체까지 데이터 추적 시스템 구축 시급.",
+            summary: "탄소 배출량 검증 의무화에 따른 전사적 공급망 데이터 연동",
+            res: "매일경제 정책 섹터",
+            notes: "공급망 전체의 탄소 발자국을 투명하게 관리하는 시스템 구축이 경쟁력."
+          }
+        }
+      }
+    },
+    "유통/마케팅": {
+      "2026년 8월 (월간 종합 리포트)": {
+        monthlySummary: "유통 마케팅 동향: 오프라인 매장의 단순 판매 기능 소멸, 브랜드 철학을 경험하는 플래그십 스토어 중심의 락인 전략 대세.",
+        articles: {
+          "오프라인 리테일의 체험형 플래그십 스토어 전략": {
+            date: "2026-08-25",
+            def: "단순 상품 판매를 넘어 브랜드 철학을 오감으로 체험하는 복합 문화 공간으로 오프라인 매장이 재정의됨.",
+            summary: "체험형 공간 재편을 통한 고객 락인(Lock-in) 극대화",
+            res: "패션비즈 유통 마케팅",
+            notes: "MUJI 등 오프라인 공간 전략 분석과 직접 연결되는 주제."
+          }
+        }
+      }
+    }
+  }
+};
+
+let state = defaultState;
+try {
+  const saved = localStorage.getItem('FOCUS_FINAL_ZEN_V1');
+  if (saved) {
+    state = Object.assign({}, defaultState, JSON.parse(saved));
+  } else {
+    persist();
+  }
+} catch(e) {
+  state = defaultState;
+}
+
+function persist() {
+  try {
+    localStorage.setItem('FOCUS_FINAL_ZEN_V1', JSON.stringify(state));
+  } catch(e) {}
+}
+
+let selectedDate = TODAY_STR;
+let activeTaskName = "자유 몰입";
+let currentDurationLabel = "15분";
+let currentModalTarget = 'book';
+let activeChapterForConcept = '';
+
+function openInputModal(target, extra = '') {
+  currentModalTarget = target;
+  activeChapterForConcept = extra;
+  const modal = document.getElementById('input-modal');
+  const titleEl = document.getElementById('input-modal-title');
+  const inputEl = document.getElementById('custom-prompt-input');
+
+  if (target === 'book') titleEl.innerText = "새로운 주제 추가";
+  else if (target === 'chapter') titleEl.innerText = "새로운 대단원 추가";
+  else if (target === 'concept') titleEl.innerText = "새로운 소단원 추가";
+
+  inputEl.value = '';
+  modal.style.display = 'block';
+  setTimeout(() => inputEl.focus(), 50);
+}
+
+function closeInputModal() { document.getElementById('input-modal').style.display = 'none'; }
+function handleModalKey(e) { if (e.key === 'Enter') submitModalInput(); }
+
+function submitModalInput() {
+  const val = document.getElementById('custom-prompt-input').value.trim();
+  if (!val) return;
+
+  if (state.archTab === 'concept') {
+    if (currentModalTarget === 'book') {
+      if (!state.conceptLibrary[val]) { state.conceptLibrary[val] = { "기본 대단원": {} }; persist(); openBook(val); }
+    } else if (currentModalTarget === 'chapter') {
+      if (!state.conceptLibrary[state.curBook]) state.conceptLibrary[state.curBook] = {};
+      if (!state.conceptLibrary[state.curBook][val]) { state.conceptLibrary[state.curBook][val] = {}; persist(); renderArchive(); }
+    } else if (currentModalTarget === 'concept') {
+      const chap = activeChapterForConcept;
+      if (state.conceptLibrary[state.curBook] && state.conceptLibrary[state.curBook][chap]) {
+        state.conceptLibrary[state.curBook][chap][val] = { def:"", summary:"", res:"", notes:"" };
+        persist(); openConceptCard(chap, val);
+      }
+    }
+  }
+  closeInputModal();
+}
+
+// 오늘의 퀴즈
+let currentQuizData = null;
+
+function refreshRandomQuiz() {
+  const allConcepts = [];
+  if (state.conceptLibrary) {
+    for (const bookTitle in state.conceptLibrary) {
+      const chapters = state.conceptLibrary[bookTitle];
+      for (const chap in chapters) {
+        for (const conc in chapters[chap]) {
+          allConcepts.push({ bookTitle: bookTitle, chapter: chap, concept: conc, data: chapters[chap][conc] });
+        }
+      }
+    }
+  }
+
+  const widget = document.getElementById('home-quiz-widget');
+  if (!allConcepts.length) { if (widget) widget.style.display = 'none'; return; }
+  if (widget) widget.style.display = 'block';
+
+  const rand = allConcepts[Math.floor(Math.random() * allConcepts.length)];
+  currentQuizData = rand;
+
+  document.getElementById('quiz-tag-badge').innerText = `오늘의 문제 • ${rand.bookTitle} (${rand.chapter})`;
+  document.getElementById('quiz-term-title').innerText = rand.concept;
+  document.getElementById('quiz-def-text').innerText = rand.data.summary || rand.data.def || "개념을 떠올려보세요.";
+  
+  const ansBox = document.getElementById('quiz-answer-content');
+  ansBox.style.display = 'none';
+  ansBox.innerHTML = `
+    <div style="font-weight:600; margin-bottom:4px;">개념정리: ${rand.data.def || '없음'}</div>
+    <div style="font-size:11.5px; color:var(--text-secondary);">출처: ${rand.data.res || '없음'}</div>
+  `;
+  document.getElementById('quiz-toggle-btn').innerText = "정답 확인";
+}
+
+function toggleQuizAnswer() {
+  const ansBox = document.getElementById('quiz-answer-content');
+  const btn = document.getElementById('quiz-toggle-btn');
+  if (ansBox.style.display === 'none') {
+    ansBox.style.display = 'block';
+    btn.innerText = "정답 가리기";
+  } else {
+    ansBox.style.display = 'none';
+    btn.innerText = "정답 확인";
+  }
+}
+
+// 타이머 엔진 (기본 15분)
+let timer = { totalSec: 900, sec: 900, isRunning: false, id: null };
+
+function setTimerDuration(mins, btn, label) {
+  if (timer.isRunning) toggleTimer();
+  document.querySelectorAll('#view-focus .time-chip-btn').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  
+  currentDurationLabel = label || `${mins}분`;
+  timer.totalSec = Math.round(mins * 60);
+  timer.sec = timer.totalSec;
+  updateTimerUI();
+  toggleTimer();
+}
+
+function toggleTimer() {
+  const hint = document.getElementById('timer-status-hint');
+  if (timer.isRunning) {
+    if (timer.id) clearInterval(timer.id);
+    timer.isRunning = false;
+    if (hint) hint.innerText = "일시정지됨";
+  } else {
+    timer.isRunning = true;
+    if (hint) hint.innerText = "몰입 중";
+    timer.id = setInterval(() => {
+      if (timer.sec > 0) {
+        timer.sec--;
+        updateTimerUI();
+      } else {
+        clearInterval(timer.id);
+        timer.isRunning = false;
+        if (hint) hint.innerText = "완료";
+        playSoftChime();
+        openRestMode();
+      }
+    }, 1000);
+  }
+}
+
+function updateTimerUI() {
+  const m = Math.floor(timer.sec / 60);
+  const s = timer.sec % 60;
+  const txt = document.getElementById('timer-text');
+  if (txt) txt.innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  
+  const bg = document.getElementById('zen-fill-bg');
+  if (bg) {
+    const ratio = ((timer.totalSec - timer.sec) / timer.totalSec) * 100;
+    bg.style.height = `${ratio}%`;
+  }
+}
+
+function updateFocusTodoWidget() {
+  const container = document.getElementById('focus-todo-items');
+  if (!container) return;
+  if (!state.todos || !state.todos.length) {
+    container.innerHTML = "대기열 없음";
+    return;
+  }
+  container.innerHTML = state.todos.map(t => `<div class="focus-todo-item">• ${t.title}</div>`).join('');
+}
+
+function startFocus(taskName) {
+  activeTaskName = taskName || "자유 몰입";
+  document.getElementById('focus-task-tag').innerText = activeTaskName;
+  document.getElementById('view-home').style.display = 'none';
+  document.getElementById('view-rest').style.display = 'none';
+  document.getElementById('main-nav').style.display = 'none';
+  document.getElementById('view-focus').style.display = 'block';
+
+  updateFocusTodoWidget();
+
+  timer.sec = timer.totalSec;
+  timer.isRunning = false;
+  updateTimerUI();
+  toggleTimer();
+}
+
+function exitFocus() {
+  if (timer.isRunning && timer.id) clearInterval(timer.id);
+  timer.isRunning = false;
+  document.getElementById('view-focus').style.display = 'none';
+  switchNav('home');
+}
+
+function handleFocusDone(e) {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    const text = e.target.value.trim();
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    
+    if (!state.calendarData) state.calendarData = {};
+    if (!state.calendarData[TODAY_STR]) state.calendarData[TODAY_STR] = { done: [], todo: [] };
+    
+    state.calendarData[TODAY_STR].done.unshift({
+      time: `${timeStr} (${currentDurationLabel})`,
+      title: activeTaskName !== "자유 몰입" ? `[${activeTaskName}] ${text}` : text
+    });
+
+    if (activeTaskName !== "자유 몰입") {
+      state.todos = state.todos.filter(t => t.title !== activeTaskName);
+    } else if (state.todos.length > 0) {
+      state.todos.shift();
+    }
+
+    persist();
+    e.target.value = '';
+
+    if (timer.isRunning && timer.id) clearInterval(timer.id);
+    timer.isRunning = false;
+    playSoftChime();
+    openRestMode();
+  }
+}
+
+// 휴식 타이머
+let restTimer = { totalSec: 300, sec: 300, isRunning: false, id: null };
+
+function openRestMode() {
+  document.getElementById('view-focus').style.display = 'none';
+  document.getElementById('view-home').style.display = 'none';
+  document.getElementById('main-nav').style.display = 'none';
+  document.getElementById('view-rest').style.display = 'block';
+
+  restTimer.sec = restTimer.totalSec;
+  restTimer.isRunning = false;
+  updateRestTimerUI();
+  toggleRestTimer();
+}
+
+function setRestDuration(mins, btn) {
+  if (restTimer.isRunning) toggleRestTimer();
+  document.querySelectorAll('#view-rest .time-chip-btn').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  restTimer.totalSec = Math.round(mins * 60);
+  restTimer.sec = restTimer.totalSec;
+  updateRestTimerUI();
+  toggleRestTimer();
+}
+
+function toggleRestTimer() {
+  const hint = document.getElementById('timer-status-hint');
+  if (restTimer.isRunning) {
+    if (restTimer.id) clearInterval(restTimer.id);
+    restTimer.isRunning = false;
+    if (hint) hint.innerText = "일시정지됨";
+  } else {
+    restTimer.isRunning = true;
+    if (hint) hint.innerText = "휴식 중";
+    restTimer.id = setInterval(() => {
+      if (restTimer.sec > 0) {
+        restTimer.sec--;
+        updateRestTimerUI();
+      } else {
+        clearInterval(restTimer.id);
+        restTimer.isRunning = false;
+        if (hint) hint.innerText = "휴식 완료";
+        playSoftChime();
+      }
+    }, 1000);
+  }
+}
+
+function updateRestTimerUI() {
+  const m = Math.floor(restTimer.sec / 60);
+  const s = restTimer.sec % 60;
+  const txt = document.getElementById('rest-timer-text');
+  if (txt) txt.innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function exitRest() {
+  if (restTimer.isRunning && restTimer.id) clearInterval(restTimer.id);
+  restTimer.isRunning = false;
+  document.getElementById('view-rest').style.display = 'none';
+  switchNav('home');
+}
+
+function startNextFocus() {
+  exitRest();
+  startFocus(activeTaskName);
+}
+
+// 홈 투두
+function handleTodo(e) {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    if (!state.todos) state.todos = [];
+    state.todos.push({ id: Date.now(), title: e.target.value.trim() });
+    e.target.value = '';
+    renderTodos();
+    persist();
+  }
+}
+
+let draggedIndex = null;
+
+function renderTodos() {
+  const c = document.getElementById('todo-list');
+  if (!c) return;
+  if (!state.todos || !state.todos.length) {
+    c.innerHTML = "<div style='color:var(--text-secondary); font-size:13px; text-align:center; padding:18px 0;'>대기열이 비어 있습니다.</div>";
+    return;
+  }
+  
+  c.innerHTML = state.todos.map((t, i) => `
+    <div class="todo-card" draggable="true" 
+         ondragstart="onDragStart(event, ${i})" 
+         ondragover="onDragOver(event)" 
+         ondragleave="onDragLeave(event)"
+         ondrop="onDrop(event, ${i})"
+         ondragend="onDragEnd(event)">
+      <span style="font-size:13.5px; font-weight:500; cursor:grab;" onclick="startFocus('${t.title}')">${t.title}</span>
+      <button class="ghost-btn" style="color:var(--text-tertiary); padding:2px 6px; font-size:11px;" onclick="deleteTodo(${i})">삭제</button>
+    </div>
+  `).join('');
+}
+
+function onDragStart(e, index) { draggedIndex = index; e.target.classList.add('dragging'); }
+function onDragOver(e) { e.preventDefault(); const card = e.target.closest('.todo-card'); if (card) card.classList.add('drag-over'); }
+function onDragLeave(e) { const card = e.target.closest('.todo-card'); if (card) card.classList.remove('drag-over'); }
+function onDrop(e, targetIndex) {
+  e.preventDefault();
+  if (draggedIndex === null || draggedIndex === targetIndex) return;
+  const movedItem = state.todos.splice(draggedIndex, 1)[0];
+  state.todos.splice(targetIndex, 0, movedItem);
+  renderTodos();
+  persist();
+}
+function onDragEnd(e) { draggedIndex = null; document.querySelectorAll('.todo-card').forEach(c => c.classList.remove('dragging', 'drag-over')); }
+function deleteTodo(i) { state.todos.splice(i, 1); renderTodos(); persist(); }
+
+// 캘린더
+function renderAppleCalendar() {
+  const grid = document.getElementById('cal-month-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const firstDayIndex = 6;
+  const daysInMonth = 31;
+
+  for (let i = 0; i < firstDayIndex; i++) { grid.innerHTML += `<div class="cal-cell empty"></div>`; }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dayStr = String(day).padStart(2, '0');
+    const fullDate = `2026-08-${dayStr}`;
+    const isToday = fullDate === TODAY_STR;
+    const isSelected = fullDate === selectedDate;
+    
+    const dayData = (state.calendarData && state.calendarData[fullDate]) || { done: [], todo: [] };
+    const doneCount = (dayData.done && dayData.done.length) || 0;
+    const hasTodo = (dayData.todo && dayData.todo.length > 0);
+
+    let heatClass = '';
+    if (doneCount === 1) heatClass = 'heat-1';
+    else if (doneCount === 2) heatClass = 'heat-2';
+    else if (doneCount === 3) heatClass = 'heat-3';
+    else if (doneCount >= 4) heatClass = 'heat-4';
+
+    let dotsHtml = '';
+    if (doneCount > 0) dotsHtml += `<span class="cal-dot dot-done"></span>`;
+    if (hasTodo) dotsHtml += `<span class="cal-dot dot-todo"></span>`;
+
+    grid.innerHTML += `
+      <div class="cal-cell ${heatClass} ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" onclick="selectDate('${fullDate}')">
+        <div class="cal-num">${day}</div>
+        <div class="dot-row">${dotsHtml}</div>
+      </div>
+    `;
+  }
+  renderCalendarDetail();
+}
+
+function selectDate(dateStr) { selectedDate = dateStr; renderAppleCalendar(); }
+
+function renderCalendarDetail() {
+  const titleEl = document.getElementById('cal-detail-title');
+  const contentEl = document.getElementById('cal-detail-content');
+  if (!titleEl || !contentEl) return;
+
+  const data = (state.calendarData && state.calendarData[selectedDate]) || { done: [], todo: [] };
+  const isPastOrToday = selectedDate <= TODAY_STR;
+  titleEl.innerText = `${selectedDate} 기록`;
+
+  if (isPastOrToday) {
+    if (!data.done || !data.done.length) {
+      contentEl.innerHTML = "<div style='color:var(--text-secondary); font-size:12.5px; padding:8px 0;'>기록된 블록이 없습니다.</div>";
+    } else {
+      contentEl.innerHTML = data.done.map(d => `
+        <div class="entry-row">
+          <div class="color-bar"></div>
+          <div>
+            <div style="font-size:11px; font-weight:600; color:var(--accent); margin-bottom:2px;">${d.time}</div>
+            <div style="font-size:13px;">${d.title}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+  } else {
+    const todos = data.todo || [];
+    let todosHtml = todos.map((t, i) => `
+      <div class="entry-row" style="justify-content:space-between; align-items:center;">
+        <span style="font-size:13px;">${t}</span>
+        <span style="color:var(--text-tertiary); cursor:pointer; font-size:12px;" onclick="deleteFutureTodo('${selectedDate}', ${i})">삭제</span>
+      </div>
+    `).join('');
+
+    contentEl.innerHTML = `
+      <input type="text" id="future-todo-input" class="studio-input" placeholder="예정 추가 후 Enter" onkeypress="handleFutureTodo(event, '${selectedDate}')" style="margin-bottom:8px;">
+      <div>${todosHtml || "<div style='color:var(--text-secondary); font-size:12.5px;'>예정된 항목이 없습니다.</div>"}</div>
+    `;
+  }
+}
+
+function handleFutureTodo(e, dateStr) {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    if (!state.calendarData[dateStr]) state.calendarData[dateStr] = { done: [], todo: [] };
+    if (!state.calendarData[dateStr].todo) state.calendarData[dateStr].todo = [];
+    state.calendarData[dateStr].todo.push(e.target.value.trim());
+    persist();
+    renderAppleCalendar();
+  }
+}
+
+function deleteFutureTodo(dateStr, idx) {
+  if (state.calendarData[dateStr] && state.calendarData[dateStr].todo) {
+    state.calendarData[dateStr].todo.splice(idx, 1);
+    persist();
+    renderAppleCalendar();
+  }
+}
+
+// 탭 전환
+function switchNav(nav) {
+  state.view = nav;
+  document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+  
+  const bHome = document.getElementById('btn-tab-home');
+  const bCal = document.getElementById('btn-tab-cal');
+  const bArch = document.getElementById('btn-tab-arch');
+
+  if (nav === 'home' && bHome) bHome.classList.add('active');
+  if (nav === 'calendar' && bCal) bCal.classList.add('active');
+  if (nav === 'archive' && bArch) bArch.classList.add('active');
+
+  document.getElementById('view-home').style.display = (nav === 'home') ? 'block' : 'none';
+  document.getElementById('view-calendar').style.display = (nav === 'calendar') ? 'block' : 'none';
+  document.getElementById('view-archive').style.display = (nav === 'archive') ? 'block' : 'none';
+  document.getElementById('view-focus').style.display = 'none';
+  document.getElementById('view-rest').style.display = 'none';
+  document.getElementById('main-nav').style.display = 'flex';
+
+  if (nav === 'home') { renderTodos(); refreshRandomQuiz(); }
+  if (nav === 'calendar') renderAppleCalendar();
+  if (nav === 'archive') { state.archLevel = 1; renderArchive(); }
+  persist();
+}
+
+function setArchiveTab(tab) {
+  state.archTab = tab;
+  state.archLevel = 1;
+  renderArchive();
+  persist();
+}
+
+function selectArticleTopic(topic) {
+  state.selectedArticleTopic = topic;
+  state.archLevel = 1;
+  renderArchive();
+}
+
+// 서재 렌더러
+function renderArchive() {
+  const bc = document.getElementById('arch-breadcrumb');
+  const ct = document.getElementById('arch-content');
+  const topActionBtn = document.getElementById('arch-top-action-btn');
+  if (!bc || !ct) return;
+
+  if (state.archTab === 'concept') {
+    if (state.archLevel === 1) {
+      bc.innerHTML = `
+        <div style="display:inline-flex; background:#E8E8ED; padding:2px; border-radius:var(--radius-sm);">
+          <button class="nav-pill active" onclick="setArchiveTab('concept')" style="padding:4px 10px; font-size:11.5px;">공부 개념 서재</button>
+          <button class="nav-pill" onclick="setArchiveTab('article')" style="padding:4px 10px; font-size:11.5px;">뉴스 타임라인</button>
+        </div>
+      `;
+      if (topActionBtn) topActionBtn.innerHTML = `<button class="btn-subtle" onclick="openInputModal('book')">+ 주제 추가</button>`;
+      
+      let cards = Object.keys(state.conceptLibrary).map(bookTitle => {
+        const chapters = state.conceptLibrary[bookTitle] || {};
+        return `
+          <div class="book-card" onclick="openBook('${bookTitle}')">
+            <div>
+              <div class="book-card-title">${bookTitle}</div>
+            </div>
+            <div class="book-card-meta">${Object.keys(chapters).length}개 대단원 보유</div>
+          </div>
+        `;
+      }).join('');
+      cards += `<div class="book-card add-book" onclick="openInputModal('book')">+ 주제 추가</div>`;
+      ct.innerHTML = `<div class="bookshelf-grid">${cards}</div>`;
+    }
+    else if (state.archLevel === 2) {
+      bc.innerHTML = `<span onclick="zoomToShelf()" style="color:var(--accent); cursor:pointer;">서재</span> / <b>${state.curBook}</b>`;
+      if (topActionBtn) topActionBtn.innerHTML = `<button class="btn-subtle" onclick="openInputModal('chapter')">+ 대단원 추가</button>`;
+      
+      const chapDict = state.conceptLibrary[state.curBook] || {};
+      let chaptersHtml = Object.keys(chapDict).map(chapName => {
+        return `
+          <div class="chapter-folder-card" onclick="openChapterFolder('${chapName}')">
+            <div>
+              <div style="font-size: 13.5px; font-weight: 600; color: var(--text-primary);">${chapName}</div>
+              <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">${Object.keys(chapDict[chapName]).length}개 소단원 포함</div>
+            </div>
+            <span style="color: var(--text-tertiary); font-size: 14px;">›</span>
+          </div>
+        `;
+      }).join('');
+      chaptersHtml += `<button class="btn-subtle" style="width:100%; border:1px dashed var(--border); padding:10px; background:transparent; color:var(--accent); margin-top:6px;" onclick="openInputModal('chapter')">+ 새 대단원 추가</button>`;
+      ct.innerHTML = `<div>${chaptersHtml}</div>`;
+    }
+    else if (state.archLevel === 3) {
+      bc.innerHTML = `<span onclick="zoomToShelf()" style="color:var(--accent); cursor:pointer;">서재</span> / <span onclick="openArticleMonth('${state.curBook}')" style="color:var(--accent); cursor:pointer;">${state.curBook}</span> / <b>${state.curChapter}</b>`;
+      if (topActionBtn) topActionBtn.innerHTML = `<button class="btn-subtle" onclick="openInputModal('concept', '${state.curChapter}')">+ 소단원 추가</button>`;
+
+      const book = state.conceptLibrary[state.curBook] || {};
+      const concDict = book[state.curChapter] || {};
+      let subItemsHtml = Object.keys(concDict).map(cName => {
+        const item = concDict[cName] || {};
+        return `
+          <div class="sub-item-row" onclick="openConceptCard('${state.curChapter}', '${cName}')">
+            <div>
+              <div class="sub-item-title">${cName}</div>
+              <div class="sub-item-summary">${item.summary || item.def || '내용 요약 없음'}</div>
+            </div>
+            <span style="color: var(--text-tertiary); font-size: 12px;">›</span>
+          </div>
+        `;
+      }).join('');
+      ct.innerHTML = `
+        <div style="margin-bottom:10px; font-size:12px; font-weight:600; color:var(--accent);">${state.curChapter} 소단원 목록</div>
+        <div>${subItemsHtml || "<div style='font-size:12px; color:var(--text-secondary); padding:12px 0; text-align:center;'>등록된 소단원이 없습니다.</div>"}</div>
+      `;
+    }
+    else if (state.archLevel === 4) {
+      const book = state.conceptLibrary[state.curBook] || {};
+      const chap = book[state.curChapter] || {};
+      const d = chap[state.curConcept] || { def:"", summary:"", res:"", notes:"" };
+
+      bc.innerHTML = `<span onclick="zoomToShelf()" style="color:var(--accent); cursor:pointer;">서재</span> / <span onclick="openArticleMonth('${state.curBook}')" style="color:var(--accent); cursor:pointer;">${state.curBook}</span> / <span onclick="openChapterFolder('${state.curChapter}')" style="color:var(--accent); cursor:pointer;">${state.curChapter}</span> / <b>${state.curConcept}</b>`;
+      if (topActionBtn) topActionBtn.innerHTML = "";
+
+      ct.innerHTML = `
+        <div class="micro-slot-box">
+          <div class="micro-slot-label">1. 개념 정리</div>
+          <textarea id="s-def" class="micro-textarea" placeholder="상세한 설명과 맥락">${d.def || ''}</textarea>
+        </div>
+        <div class="micro-slot-box">
+          <div class="micro-slot-label">2. 한 줄 정의</div>
+          <input type="text" id="s-summary" class="micro-input" value="${d.summary || ''}" placeholder="핵심 한 줄 정의">
+        </div>
+        <div class="micro-slot-box">
+          <div class="micro-slot-label">3. 출처</div>
+          <input type="text" id="s-res" class="micro-input" value="${d.res || ''}" placeholder="출처 및 참고문헌">
+        </div>
+        <div class="micro-slot-box">
+          <div class="micro-slot-label">4. 아카이브 메모</div>
+          <textarea id="s-notes" class="micro-textarea" placeholder="개인 메모 및 종합 인사이트">${d.notes || ''}</textarea>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:18px;">
+          <button class="btn-subtle" style="width:30%;" onclick="openChapterFolder('${state.curChapter}')">목록</button>
+          <button class="btn-primary" style="margin-bottom:0; width:70%;" onclick="saveSlotsAndReturn()">저장 후 복귀</button>
+        </div>
+      `;
+    }
+  } else {
+    if (state.archLevel === 1) {
+      bc.innerHTML = `
+        <div style="display:inline-flex; background:#E8E8ED; padding:2px; border-radius:var(--radius-sm);">
+          <button class="nav-pill" onclick="setArchiveTab('concept')" style="padding:4px 10px; font-size:11.5px;">공부 개념 서재</button>
+          <button class="nav-pill active" onclick="setArchiveTab('article')" style="padding:4px 10px; font-size:11.5px;">뉴스 타임라인</button>
+        </div>
+      `;
+      if (topActionBtn) topActionBtn.innerHTML = "";
+
+      const topics = Object.keys(state.articleLibrary);
+      const curTopic = state.selectedArticleTopic || topics[0];
+      state.selectedArticleTopic = curTopic;
+
+      let pillsHtml = topics.map(t => `
+        <button class="topic-pill ${t === curTopic ? 'active' : ''}" onclick="selectArticleTopic('${t}')">${t}</button>
+      `).join('');
+
+      const monthDict = state.articleLibrary[curTopic] || {};
+      const defaultMonthKey = Object.keys(monthDict)[0] || "2026년 8월 (월간 종합 리포트)";
+      const monthData = monthDict[defaultMonthKey] || { monthlySummary: "요약 없음", articles: {} };
+
+      let articleCardsHtml = Object.keys(monthData.articles).map(artName => {
+        const item = monthData.articles[artName] || {};
+        return `
+          <div class="news-card-item" onclick="openArticleDetail('${defaultMonthKey}', '${artName}')">
+            <div class="news-meta-row">
+              <span class="news-badge">${item.res || '뉴스'}</span>
+              <span class="news-date">${item.date || '2026-08-25'}</span>
+            </div>
+            <div class="news-title">${artName}</div>
+            <div class="news-preview">${item.summary || item.def || '내용 요약이 없습니다.'}</div>
+          </div>
+        `;
+      }).join('');
+      
+      ct.innerHTML = `
+        <div class="topic-pills-bar">${pillsHtml}</div>
+        <div class="monthly-summary-banner" style="margin-top:4px;">
+          <div class="monthly-summary-title">${defaultMonthKey}</div>
+          <div class="monthly-summary-text">${monthData.monthlySummary}</div>
+        </div>
+        <div style="margin-bottom:10px; font-size:12px; font-weight:600; color:var(--accent);">일별 기사 스크랩 리스트</div>
+        <div>${articleCardsHtml || "<div style='font-size:12px; color:var(--text-secondary); padding:16px 0; text-align:center;'>등록된 기사가 없습니다.</div>"}</div>
+      `;
+    }
+    else if (state.archLevel === 2) {
+      const topic = state.selectedArticleTopic;
+      const monthData = (state.articleLibrary[topic] && state.articleLibrary[topic][state.curBook]) || { articles: {} };
+      const d = monthData.articles[state.curConcept] || { def:"", summary:"", res:"", notes:"", date: TODAY_STR };
+
+      bc.innerHTML = `<span onclick="zoomToShelf()" style="color:var(--accent); cursor:pointer;">서재</span> / <span onclick="zoomToShelf()" style="color:var(--accent); cursor:pointer;">${state.selectedArticleTopic}</span> / <b>${state.curConcept}</b>`;
+      if (topActionBtn) topActionBtn.innerHTML = "";
+
+      ct.innerHTML = `
+        <div class="news-detail-container">
+          <div class="news-detail-header">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="news-detail-source">${d.res || '출처'}</span>
+              <span style="font-size:11.5px; color:var(--text-secondary);">${d.date || TODAY_STR}</span>
+            </div>
+            <div class="news-detail-title" style="margin-top:6px;">${state.curConcept}</div>
+          </div>
+
+          <div class="news-section-title">1. 핵심 요약 (Summary)</div>
+          <input type="text" id="art-summary" class="micro-input" value="${d.summary || ''}">
+
+          <div class="news-section-title">2. 심층 본문 분석 (Core Analysis)</div>
+          <textarea id="art-def" class="micro-textarea">${d.def || ''}</textarea>
+
+          <div class="news-section-title">3. 출처 정보 (Source)</div>
+          <input type="text" id="art-res" class="micro-input" value="${d.res || ''}">
+
+          <div class="news-section-title">4. 아카이브 메모 & 인사이트</div>
+          <textarea id="art-notes" class="micro-textarea">${d.notes || ''}</textarea>
+
+          <div style="display:flex; gap:8px; margin-top:18px;">
+            <button class="btn-subtle" style="width:30%;" onclick="zoomToShelf()">목록</button>
+            <button class="btn-primary" style="margin-bottom:0; width:70%;" onclick="saveArticleAndReturn()">저장 후 복귀</button>
+          </div>
+        </div>
+      `;
+    }
+  }
+}
+
+function zoomToShelf() { state.archLevel = 1; renderArchive(); persist(); }
+function openBook(bookTitle) { state.curBook = bookTitle; state.archLevel = 2; renderArchive(); persist(); }
+function zoomToBook(bookTitle) { openBook(bookTitle); }
+function openChapterFolder(chapName) { state.curChapter = chapName; state.archLevel = 3; renderArchive(); persist(); }
+function openConceptCard(chapName, concName) { state.curChapter = chapName; state.curConcept = concName; state.archLevel = 4; renderArchive(); persist(); }
+
+function openArticleDetail(monthName, articleName) {
+  state.curBook = monthName;
+  state.curConcept = articleName;
+  state.archLevel = 2;
+  renderArchive();
+  persist();
+}
+
+function saveSlotsAndReturn() {
+  if (!state.conceptLibrary[state.curBook]) state.conceptLibrary[state.curBook] = {};
+  if (!state.conceptLibrary[state.curBook][state.curChapter]) state.conceptLibrary[state.curBook][state.curChapter] = {};
+
+  state.conceptLibrary[state.curBook][state.curChapter][state.curConcept] = {
+    def: document.getElementById('s-def').value,
+    summary: document.getElementById('s-summary').value,
+    res: document.getElementById('s-res').value,
+    notes: document.getElementById('s-notes').value
+  };
+  persist();
+  state.archLevel = 3;
+  renderArchive();
+  refreshRandomQuiz();
+}
+
+function saveArticleAndReturn() {
+  const topic = state.selectedArticleTopic;
+  const month = state.curBook;
+  if (!state.articleLibrary[topic]) state.articleLibrary[topic] = {};
+  if (!state.articleLibrary[topic][month]) state.articleLibrary[topic][month] = { monthlySummary: "", articles: {} };
+
+  const existingDate = state.articleLibrary[topic][month].articles[state.curConcept]?.date || TODAY_STR;
+
+  state.articleLibrary[topic][month].articles[state.curConcept] = {
+    date: existingDate,
+    def: document.getElementById('art-def').value,
+    summary: document.getElementById('art-summary').value,
+    res: document.getElementById('art-res').value,
+    notes: document.getElementById('art-notes').value
+  };
+  persist();
+  state.archLevel = 1;
+  renderArchive();
+}
+
+// 아맞다
+function openParking() { document.getElementById('parking-sheet').style.display = 'block'; }
+function closeParking() { document.getElementById('parking-sheet').style.display = 'none'; }
+function handleParking(e) {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    if (!state.parking) state.parking = [];
+    state.parking.push(e.target.value.trim());
+    e.target.value = '';
+    renderParking();
+    persist();
+  }
+}
+function deleteParking(idx) {
+  if (state.parking) { state.parking.splice(idx, 1); renderParking(); persist(); }
+}
+function convertParkingToTodo(idx) {
+  if (state.parking && state.todos) {
+    const item = state.parking.splice(idx, 1)[0];
+    state.todos.push({ id: Date.now(), title: item });
+    renderParking();
+    renderTodos();
+    persist();
+  }
+}
+function renderParking() {
+  const c = document.getElementById('parking-list');
+  const navBtn = document.getElementById('btn-parking-nav');
+  const count = (state.parking && state.parking.length) || 0;
+  if (navBtn) navBtn.innerText = count > 0 ? `아맞다 (${count})` : '아맞다';
+
+  if (!c) return;
+  if (!count) {
+    c.innerHTML = "<div style='color:var(--text-secondary); font-size:12.5px; text-align:center; padding:16px 0;'>보관된 생각이 없습니다.</div>";
+    return;
+  }
+  c.innerHTML = state.parking.map((p, i) => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border-subtle); font-size:13px;">
+      <span>${p}</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-subtle" style="font-size:11px; padding:3px 6px;" onclick="convertParkingToTodo(${i})">+오늘의 할 일</button>
+        <span style="cursor:pointer; color:var(--text-tertiary); padding:2px 4px;" onclick="deleteParking(${i})">삭제</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// 초기화
+renderTodos();
+renderAppleCalendar();
+refreshRandomQuiz();
+renderParking();
+</script>
+</body>
+</html>
